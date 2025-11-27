@@ -176,7 +176,7 @@ docker version  # optional, for building images
 ### 2️⃣ Clone and Navigate
 
 ```bash
-git clone https://github.com/yourusername/kubernetes-cost-optimizer.git
+git clone https://github.com/MFarasatZia/kubernetes-cost-optimizer.git
 cd kubernetes-cost-optimizer
 ```
 
@@ -541,7 +541,7 @@ This project is licensed under the MIT License - see [LICENSE](LICENSE) file for
 
 - **Issues**: GitHub Issues
 - **Discussions**: GitHub Discussions
-- **Email**: team@costoptimizer.dev
+- **Email**: farasatzia222gmail.com
 - **Documentation**: Full docs in `/docs` directory
 
 ---
