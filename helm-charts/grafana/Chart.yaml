@@ -1,0 +1,18 @@
+apiVersion: v2
+name: grafana
+description: A Helm chart for Grafana deployment for cost optimization visualization
+type: application
+version: 1.0.0
+appVersion: "9.0.0"
+keywords:
+  - grafana
+  - visualization
+  - monitoring
+  - kubernetes
+  - cost-optimization
+home: https://grafana.com
+sources:
+  - https://github.com/grafana/helm-charts
+maintainers:
+  - name: Cost Optimizer Team
+    email: team@costoptimizer.dev

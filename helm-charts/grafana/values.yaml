@@ -1,0 +1,156 @@
+# Grafana Helm Chart Values
+
+grafana:
+  replicas: 1
+
+  # Image configuration
+  image:
+    repository: grafana/grafana
+    tag: 9.0.0
+    pullPolicy: IfNotPresent
+
+  # Grafana admin credentials
+  adminUser: admin
+  adminPassword: admin123  # Change in production!
+
+  # Resource requests and limits
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  # Persistence configuration
+  persistence:
+    enabled: true
+    storageClassName: standard
+    accessModes:
+      - ReadWriteOnce
+    size: 10Gi
+
+  # Service configuration
+  service:
+    enabled: true
+    type: LoadBalancer
+    port: 80
+    targetPort: 3000
+
+  # Grafana configuration
+  grafana.ini:
+    paths:
+      data: /var/lib/grafana/
+      logs: /var/log/grafana
+      plugins: /var/lib/grafana/plugins
+      provisioning: /etc/grafana/provisioning
+    analytics:
+      check_for_updates: true
+    log:
+      mode: console
+      level: info
+    grafana_net:
+      url: https://grafana.net
+    users:
+      allow_sign_up: false
+      allow_org_create: false
+
+  # Data sources configuration
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          type: prometheus
+          url: http://prometheus-server:80
+          access: proxy
+          isDefault: true
+          jsonData:
+            timeInterval: 30s
+
+  # Dashboard provisioning
+  dashboards:
+    default:
+      kubernetes-cluster:
+        gnetId: 7249
+        revision: 1
+        datasource: Prometheus
+      prometheus-stats:
+        gnetId: 2
+        revision: 2
+        datasource: Prometheus
+      kubernetes-resources:
+        gnetId: 10631
+        revision: 1
+        datasource: Prometheus
+
+  # Environment variables
+  env:
+    - name: GF_SECURITY_ADMIN_USER
+      valueFrom:
+        secretKeyRef:
+          name: grafana-credentials
+          key: admin-user
+    - name: GF_SECURITY_ADMIN_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: grafana-credentials
+          key: admin-password
+
+  # Pod annotations
+  podAnnotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "3000"
+    prometheus.io/path: "/metrics"
+
+  # Security context
+  securityContext:
+    fsGroup: 472
+    runAsNonRoot: true
+    runAsUser: 472
+
+  # Ingress configuration
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    path: /
+    hosts:
+      - grafana.costoptimizer.local
+    tls:
+      enabled: false
+
+# Service Monitor for Prometheus Operator
+serviceMonitor:
+  enabled: true
+  interval: 30s
+  scrapeTimeout: 10s
+
+# Liveness probe configuration
+livenessProbe:
+  httpGet:
+    path: /api/health
+    port: 3000
+  initialDelaySeconds: 10
+  timeoutSeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+
+# Readiness probe configuration
+readinessProbe:
+  httpGet:
+    path: /api/health/db
+    port: 3000
+  initialDelaySeconds: 5
+  timeoutSeconds: 1
+  periodSeconds: 10
+  failureThreshold: 3
+
+# Startup probe configuration
+startupProbe:
+  httpGet:
+    path: /api/health
+    port: 3000
+  initialDelaySeconds: 0
+  timeoutSeconds: 1
+  periodSeconds: 10
+  failureThreshold: 30

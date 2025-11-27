@@ -1,0 +1,18 @@
+apiVersion: v2
+name: cost-optimizer
+description: Kubernetes Cost Optimizer - Automated cost analysis and optimization recommendations
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - cost-optimization
+  - kubernetes
+  - monitoring
+  - efficiency
+  - cost-analysis
+home: https://github.com/MFarasatZia/kubernetes-cost-optimizer
+sources:
+  - https://github.com/MFarasatZia/kubernetes-cost-optimizer
+maintainers:
+  - name: Cost Optimizer Team
+    email: team@costoptimizer.dev

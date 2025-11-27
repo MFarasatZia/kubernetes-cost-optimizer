@@ -1,0 +1,157 @@
+# Kubernetes Cost Optimizer Helm Chart Values
+
+replicaCount: 1
+
+image:
+  repository: cost-optimizer
+  pullPolicy: IfNotPresent
+  tag: "1.0.0"
+
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+# Service Account
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+# Pod annotations
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+# Pod security context
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+# Container security context
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+
+# Service
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+# Ingress
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: "cost-optimizer.local"
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# Resources
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+# Autoscaling
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+# Node affinity
+nodeSelector: {}
+
+# Tolerations
+tolerations: []
+
+# Affinity
+affinity: {}
+
+# Probes
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# Environment variables
+env:
+  LOG_LEVEL: info
+  METRICS_PORT: "8080"
+  PROMETHEUS_URL: "http://prometheus-server"
+  ANALYSIS_INTERVAL: "300"
+
+# ConfigMap for cost optimizer configuration
+config:
+  analysis_rules:
+    - name: "cpu_over_allocation"
+      enabled: true
+      threshold: 0.2
+    - name: "memory_over_allocation"
+      enabled: true
+      threshold: 0.2
+    - name: "unused_persistent_volumes"
+      enabled: true
+    - name: "unscheduled_pods"
+      enabled: true
+    - name: "duplicate_pods"
+      enabled: true
+
+# RBAC
+rbac:
+  create: true
+
+# Persistence for reports
+persistence:
+  enabled: true
+  storageClassName: "standard"
+  accessMode: ReadWriteOnce
+  size: 5Gi
+  mountPath: /data
+
+# Database configuration (if needed)
+database:
+  enabled: false
+  # host: postgresql.default
+  # port: 5432
+  # name: cost_optimizer
+
+# Cost analysis settings
+costAnalysis:
+  enabled: true
+  refreshInterval: 300  # seconds
+  retentionDays: 90
+  reportFormat: json  # json, csv, html
+  dataCollection:
+    - metrics
+    - events
+    - node_info
+    - pod_info
